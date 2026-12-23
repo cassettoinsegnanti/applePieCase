@@ -564,8 +564,10 @@ function pickDecoys(thief){
   return [best[0].a, best[0].b];
 }
 function newCase(){
-  const thief = SUSPECTS[Math.floor(Math.random() * SUSPECTS.length)];
-  const trio = shuffle([thief, ...pickDecoys(thief)]);
+  let thief = SUSPECTS[Math.floor(Math.random() * SUSPECTS.length)];
+  let trio = shuffle([thief, ...pickDecoys(thief)]);
+  // DEMO: sempre lo stesso caso (il barbiere, con due sospettati fissi)
+  if (window.DEMO) { thief = SUSPECTS.find(x => x.id === window.DEMO.thief); trio = window.DEMO.trio.map(id => SUSPECTS.find(x => x.id === id)); }
   T = null;
   G.trainingPlayed = false;
   G.trainingScores = Array(G.teams.length).fill(0);
@@ -816,7 +818,8 @@ function endPanel(c, msg){
   lines.forEach(x => addScore(x.u, x.i));
   if (lines.length) p.append(el('div', 'sum', 'Useful questions: ' + lines.map(x => x.t.name + ' +' + x.u).join(' · ')));
   const r = el('div', 'row'); r.style.marginTop = '14px';
-  r.append(btn('New case', newCase), btn('Menu', menu, 'ghost'));
+  if (window.DEMO) { r.append(btn('Fine della demo', demoEnd)); }
+  else r.append(btn('New case', newCase), btn('Menu', menu, 'ghost'));
   p.append(r); c.append(p);
   const finished = C; C = null; drawTop(); C = finished; $('#caseScore').hidden = true;
 }
@@ -874,7 +877,7 @@ function finishTraining(){
   T = null; drawTop(); scLady();
 }
 function scTrain(){
-  const totalRounds = TRAINING.length;
+  const totalRounds = window.DEMO ? window.DEMO.rounds : TRAINING.length;
   const step = TRAINING[T.round % TRAINING.length];
   if (!T.qParts) { T.ownerTeam = (G.turn + T.round) % G.teams.length; T.activeTeam = T.ownerTeam; T.stage = 'q'; T.qParts = parseCloze(step.q); T.aParts = null; T.tried = new Set(); }
   drawTop();
@@ -943,6 +946,7 @@ $('#fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFu
 
 // precarica le immagini disponibili
 ['lady_accuse','lady_cry','lady_win','lady_proud','bobby_point','bobby_win','bobby_facepalm'].forEach(n => { const i = new Image(); i.src = asset(n, 'webp'); });
+if (window.DEMO) window.__APC = {SUSPECTS, asset};
 menu();
 }
 </script>
